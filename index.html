@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html>
+    <head>
+        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Rounded:opsz,wght,FILL,GRAD@20..48,100..700,0..1,-50..200" />
+        <link rel="preconnect" href="https://fonts.googleapis.com">
+        <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+        <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet"/>
+        <style>.material-symbols-outlined {font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;}</style>
+        <style>
+            body {margin: 0; height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; background-color: #111; background-image: radial-gradient(circle at 30% 20%, #235, transparent), radial-gradient(circle at 80% 70%, #414, transparent); color: #eee; font-family: "Inter", sans-serif;}
+            .spacer {height: 100%; width: 100%;}
+            .main {aspect-ratio: 6/5; height: 80%; background: #8883; border-radius: 24px; border: 1px solid #888; backdrop-filter: blur(10px); overflow: hidden;}
+            .container {height: 100%; width: 100%; transition: opacity 0.5s ease;}
+            header h2 {margin: none; padding: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;}
+            header {display: flex; align-items: center; width: calc(100% - 28px); padding: 0px 14px; max-width: calc(100% - 28px);}
+            header button {background: #fff2; border-radius: 20px; border: 1px solid #667; color: #ccc; display: flex; align-items: center; padding: 5px 10px; padding-left: 6px; transition: 0.2s ease-in-out; font-family: "Inter", sans-serif;}
+            header button:hover {background: #fff4; cursor: pointer; color: #fff; border-color: #ccc;}
+            .hr, .hr-faded {background-image: linear-gradient(90deg, transparent, white, transparent); height: 1px; width: 100%;}
+            .hr-faded {background-image: linear-gradient(90deg, transparent, #aaa, transparent);}
+
+            .filters {height: 42px; width: calc(100% - 16px); border-bottom: 1px solid #888; display: flex; gap: 4px; align-items: center; padding: 0 8px;}
+            #searchbar {background: #fff2; width: auto; padding: 5px 8px; border: 1px solid #667; border-radius: 20px; color: #fff; transition: border-color 0.15s ease;}
+            input::placeholder {color: #bbb;}
+            #searchbar:focus {outline: none; border-color: #ccd;}
+            #resetFiltersBtn {color: #bbb; background: none; border: none; transition: color 0.15s ease; padding: 0; margin: 0;}
+            #resetFiltersBtn:hover {cursor: pointer; color: #fff;}
+            .filters select {background: #fff2; border: 1px solid #667; border-radius: 20px; padding: 5px 4px; color: #fff; transition: border-color 0.15s ease;}
+            .filters select:focus {outline: none; border-color: #ccd;}
+
+            #list {overflow-y: scroll; max-height: calc(100% - 113px)}
+            #list::-webkit-scrollbar {display:none;}
+            .item {display: flex; gap: 8px; padding: 8px 0; overflow: hidden;}
+            .item > div {display: flex; flex-direction: column; flex-grow: 3; justify-content: center; padding: 0 8px; width: 40%; flex-grow: 0;}
+            .item__name {-webkit-line-clamp: 3; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;}
+            .item__name .material-symbols-rounded {font-size: 18px; display: inline-block; vertical-align: text-top; text-shadow: 0 0 8px currentColor;}
+            .item__status-colored {font-weight: bold; color: lightgreen;}
+            .item__class, .item__duedate {color: #aaa; font-size: 12px;}
+            .item button {border: none; background: none; color: #ccc; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s ease-in-out;}
+            .item button .material-symbols-rounded {font-size: 18px;}
+            .item button:hover {cursor: pointer; color: white;}
+            a {color: #fff; text-decoration: none;}
+            a:hover {cursor: pointer; text-decoration: underline;}
+            #noitemsfound {font-size: 14px; color: #bbb; width: 100%; text-align: center; display: none;}
+
+            #page__add>input, #page__add>select {background: #fff2; border: 1px solid #667; border-radius: 20px; padding: 5px 8px; margin-top: 10px; color: #fff; transition: border-color 0.15s ease;}
+            #page__add>input:focus, #page__add>select:focus {outline: none; border-color: #ccd;}
+            #page__add>select {margin-left: 12px;}
+            option {color: black;}
+            #page__add>button {background: #fff2; border: 1px solid #667; border-radius: 20px; padding: 10px 14px; color: #ccc; transition: 0.15s ease; margin-left: 12px;}
+            #page__add>button:hover {cursor: pointer; color: #fff; border-color: #bbb;}
+        </style>
+    </head>
+    <body>
+        <div class="main">
+            <div class="container" id="page__list" hidden>
+                <header>
+                    <h2>Homework Tracker</h2>
+                    <div class="spacer"></div>
+                    <button onclick="gotoPage('add')"><span class="material-symbols-rounded">add</span>&nbsp;&nbsp;Add</button>
+                </header>
+                <div class="hr"></div>
+                <div class="filters">
+                    <button id="resetFiltersBtn" title="Clear Filters" onclick="resetFilters()"><i class="material-symbols-rounded">filter_alt_off</i></button>
+                    <input id="searchbar" placeholder="Search..." />
+                    <div class="spacer"></div>
+                    <select id="statusfilter">
+                        <option value="ANY">Any Status</option>
+                        <option value="PENDING">Pending</option>
+                        <option value="URGENT">Urgent</option>
+                        <option value="OVERDUE">Overdue</option>
+                    </select>
+                    <select id="typefilter">
+                        <option value="ANY">Any Type</option>
+                        <option value="REGULAR">Regular</option>
+                        <option value="FORMATIVE">Formative</option>
+                        <option value="SUMMATIVE">Summative</option>
+                    </select>
+                </div>
+                <div id="list"><!--js--></div>
+            </div>
+            <div class="container" id="page__add">
+                <header>
+                    <h2>Add</h2>
+                    <div class="spacer"></div>
+                    <button onclick="gotoPage('list')"><i class="material-symbols-rounded">chevron_left</i>Back</button>
+                </header>
+                <div class="hr"></div>
+                &nbsp;&nbsp;&nbsp;Name <input placeholder="..."/><br/>
+                &nbsp;&nbsp;&nbsp;Class <input placeholder="..."/><br/>
+                &nbsp;&nbsp;&nbsp;Due <input placeholder="MM/DD/YYYY/HHMM"/><br/>
+                &nbsp;&nbsp;&nbsp;Link <input placeholder="..."/><br/>
+                <select>
+                    <option value="0">REGULAR</option>
+                    <option value="1">FORMATIVE</option>
+                    <option value="2">SUMMATIVE</option>
+                </select>
+                <br/><br/>
+                <button onclick="addToLs()">Submit</button>
+            </div>
+        </div>
+       
+        <script>
+            var items = [
+                {"name": "5 SUM Research Organizer", "class": "World History", "duedate": "10/7/2025/0830", "link": "google.com", "type": "SUMMATIVE"},
+                {"name": "Promoting Health and Wellness Lesson 4 Criterion D Formative", "class": "Health", "duedate": "9/19/2025/1155", "link": "https://web.toddleapp.com/platform/100349786867123114/todos/classroom-details/285339893620557065/285339893628958366", "type": "FORMATIVE"}
+            ];
+            const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+       
+            document.addEventListener("DOMContentLoaded", () => {
+                //gotoPage('list');
+                renderList();
+            });
+
+            function renderList() {
+                l.innerHTML = "<span id='noitemsfound'>No items found with those parameters.<br/>Please try again with different filters.</span>";
+                items.forEach(item => {
+                    addItem(item.name, item.class, item.duedate, item.link, item.type);
+                });
+            }
+
+            var searchbar = document.getElementById("searchbar");
+            var statusfilter = document.getElementById("statusfilter");
+            var typefilter = document.getElementById("typefilter");
+
+            function checkFilters(e) {
+                if ((e.querySelector(".item__name").innerHTML.toLowerCase().includes(searchbar.value.toLowerCase())
+                    ||
+                    e.querySelector(".item__class").innerHTML.toLowerCase().includes(searchbar.value.toLowerCase())
+                    ) && (
+                    e.querySelector(".item__type").innerHTML==typefilter.value || typefilter.value=="ANY"
+                    ) && (
+                    e.querySelector(".item__status-colored").innerHTML==statusfilter.value || statusfilter.value=="ANY"
+                ) ) {
+                    return true;
+                } else {
+                    return false;
+                }
+            }
+
+            var arethings;
+
+            function filterItems() {
+                var things = document.getElementById("list").querySelectorAll(".item");
+                arethings = false;
+                things.forEach(thing => {
+                    if (checkFilters(thing)) {
+                        thing.style.display = "flex";
+                        arethings = true;
+                    } else {
+                        thing.style.display = "none";
+                    }
+                });
+                var noitemsfound = document.getElementById("noitemsfound");
+                if (!arethings) {
+                    noitemsfound.style.display = "block";
+                } else {
+                    noitemsfound.style.display = "none";
+                }
+            }
+
+            searchbar.addEventListener("input", () => {
+                filterItems();
+            });
+            [statusfilter,typefilter].forEach(e => {e.addEventListener("change", () => {filterItems();})});
+
+            function resetFilters() {
+                searchbar.value = "";
+                statusfilter.value = "ANY";
+                typefilter.value = "ANY";
+                filterItems();
+            }
+        
+            var l = document.getElementById("list");
+            function addItem(name, c, duedate, link, type) {
+                var ne = document.createElement("div");
+                ne.classList.add("item");
+                var parsed_name = (`<i class="material-symbols-rounded" style="color: ${type=="SUMMATIVE"?'#f99':type=="FORMATIVE"?'#fc9':type=="REGULAR"?'#ccc':'#999'};">nearby</i> `)+name
+                var s = duedate.split("/");
+                var pm = months[s[0]-1];
+                const [month, day, year, hm] = duedate.split("/");
+                let h=hm.slice(0, 2);
+                let parsed_date = pm+" "+s[1]+" "+s[2]+" at "+((h>12?h-12:h)+":"+hm.slice(-2)+(h>11?"pm":"am"));
+                const hours = parseInt(hm.slice(0, -2), 10);
+                const minutes = parseInt(hm.slice(-2), 10);
+                var nd = new Date(year, month - 1, day, hours, minutes).getTime();
+                var cd = new Date().getTime();
+                if (nd-cd<86400000) {
+                    pc = "yellow;\">URGENT";
+                    if (nd-cd<0) {
+                        pc = "red;\">OVERDUE"
+                    }
+                } else {
+                    pc = "lightgreen;\">PENDING";
+                };
+                var left=Math.floor((nd-cd)/86400000);
+                var left2=Math.floor((nd-cd)/3600000);
+                if (left==0) {
+                    var days_left = left2<0?"":" - "+left2+" hour"+(left2=1?"s":"")+" left";
+                } else {
+                    var days_left = left<0?"":" - "+left+" day"+(left=1?"s":"")+" left";
+                }
+               
+                ne.innerHTML = `
+                    <div>
+                        <a class="item__name" href="${link}" title="${name}">${parsed_name}</a>
+                        <span class="item__class">${c}</span>
+                    </div>
+                    <div>
+                        <span class="item__status"><span class="item__status-colored" style="color:${pc}</span> ${days_left}</span>
+                        <span class="item__duedate">${parsed_date}</span>
+                    </div>
+                    <div style="width:20%">
+                        <span style="display:none;" class="item__type">${type}</span>
+                        <button class="item__button-edit"><i class="material-symbols-rounded">edit</i>&nbsp;&nbsp;Edit</button>
+                        <button class="item__button-remove"><i class="material-symbols-rounded">check</i>&nbsp;&nbsp;Remove</button>
+                    </div>
+                `;
+                l.appendChild(ne);
+                var hr = document.createElement("div");
+                hr.classList.add("hr-faded");
+                list.appendChild(hr);
+            }
+
+            function gotoPage(id) {
+                const pages = document.querySelectorAll('.container');
+                let yes = document.getElementById("page__"+id);
+                pages.forEach(c => {
+                    c.style.opacity = "0";
+                    setTimeout(function() {
+                        c.hidden = true;
+                        yes.hidden = false;
+                        setTimeout(function() {
+                            yes.style.opacity = 1;
+                        }, 10);
+                    }, 500);
+                });
+            }
+
+
+            function addToLs() {
+                let inputs = document.getElementById("page__add").querySelectorAll("input");
+                inputs.forEach(input => console.log(input.value));
+
+                /*items.push({
+                    name: name,
+                    class: c,
+                    duedate: duedate,
+                    link: link || "#",
+                    type: type
+                });*/
+            }
+
+        </script>
+    </body>
+</html>
