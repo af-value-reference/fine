@@ -7,9 +7,23 @@
         <link href="https://fonts.googleapis.com/css2?family=Inter:ital,opsz,wght@0,14..32,100..900;1,14..32,100..900&display=swap" rel="stylesheet"/>
         <style>.material-symbols-outlined {font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;}</style>
         <style>
-            body {margin: 0; height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; background-color: #111; background-image: radial-gradient(circle at 30% 20%, #235, transparent), radial-gradient(circle at 80% 70%, #414, transparent); color: #eee; font-family: "Inter", sans-serif;}
+            :root {
+                --x1: 30%;
+                --y1: 20%;
+                --x2: 80%;
+                --y2: 70%;
+            }
+            body {margin: 0; height: 100vh; width: 100vw; display: flex; align-items: center; justify-content: center; background-color: #000; /*background-image: radial-gradient(circle at 30% 20%, #347 0%, transparent 50%), radial-gradient(circle at 80% 70%, #626 0%, transparent 50%);*/ color: #eee; font-family: "Inter", sans-serif; overflow: hidden;}
+            body::before {content: ''; position: absolute; width: 200vmax; height: 200vmax; top: 20%; left: 30%; background: radial-gradient(circle, #347 0%, transparent 50%); border-radius: 50%; animation: float1 48s ease-in-out infinite; z-index: -1;}
+            body::after {content: ''; position: absolute; width: 150vmax; height: 150vmax; top: 70%; left: 80%; background: radial-gradient(circle, #ab3f38 0%, transparent 50%); border-radius: 50%; animation: float2 60s ease-in-out infinite reverse; z-index: -2;}
+            @keyframes float1 { 0%, 100% {transform: translate(-50%, -50%) scale(1); top: 20%; left: 30%;} 25% {transform: translate(-50%, -50%) scale(1.1); top: 60%; left: 70%;} 50% {transform: translate(-50%, -50%) scale(0.9); top: 80%; left: 10%;} 75% {transform: translate(-50%, -50%) scale(1.05); top: 30%; left: 85%;}}
+            @keyframes float2 { 0%, 100% {transform: translate(-50%, -50%) scale(1); top: 70%; left: 80%;} 33% {transform: translate(-50%, -50%) scale(1.2); top: 15%; left: 20%;} 66% {transform: translate(-50%, -50%) scale(0.8); top: 85%; left: 60%;}}
+            #starscontainer {height: 100%; width: 100%; z-index: -100; position: absolute;}
+            .star {text-shadow: 0 0 5px currentColor; position: absolute; top: 10px; left: 10px; display: block; font-size: 6px; animation: blink 2s ease; color: #fdded3;}
+            @keyframes blink {0% {opacity: 0;} 50% {opacity: 1;} 100% {opacity: 0;}}
+       
             .spacer {height: 100%; width: 100%;}
-            .main {aspect-ratio: 6/5; height: 80%; background: #8883; border-radius: 24px; border: 1px solid #888; backdrop-filter: blur(10px); overflow: hidden;}
+            .main {aspect-ratio: 6/5; height: 80%; background: #8883; border-radius: 24px; border: 1px solid #888; backdrop-filter: blur(6px); overflow: hidden;}
             .container {height: 100%; width: 100%; transition: opacity 0.5s ease;}
             header h2 {margin: none; padding: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex-shrink: 0;}
             header {display: flex; align-items: center; width: calc(100% - 28px); padding: 0px 14px; max-width: calc(100% - 28px);}
@@ -32,7 +46,7 @@
             .item {display: flex; gap: 8px; padding: 8px 0; overflow: hidden;}
             .item > div {display: flex; flex-direction: column; flex-grow: 3; justify-content: center; padding: 0 8px; width: 40%; flex-grow: 0;}
             .item__name {-webkit-line-clamp: 3; text-overflow: ellipsis; display: -webkit-box; -webkit-box-orient: vertical; overflow: hidden;}
-            .item__name .material-symbols-rounded {font-size: 18px; display: inline-block; vertical-align: text-top; text-shadow: 0 0 8px currentColor;}
+            .item__name .material-symbols-rounded {font-size: 18px; display: inline-block; vertical-align: text-top;}
             .item__status-colored {font-weight: bold; color: lightgreen;}
             .item__class, .item__duedate {color: #aaa; font-size: 12px;}
             .item button {border: none; background: none; color: #ccc; font-weight: bold; display: flex; align-items: center; justify-content: center; font-size: 14px; transition: 0.15s ease-in-out;}
@@ -48,9 +62,14 @@
             option {color: black;}
             #page__add>button {background: #fff2; border: 1px solid #667; border-radius: 20px; padding: 10px 14px; color: #ccc; transition: 0.15s ease; margin-left: 12px;}
             #page__add>button:hover {cursor: pointer; color: #fff; border-color: #bbb;}
+           
+           
+            .yes {height: 100vh; width: 100vw; backdrop-filter: blur(5px);}
         </style>
     </head>
     <body>
+        <div id="starscontainer"><!--js--></div>
+        <div class="yes" style="display: none;"></div>
         <div class="main">
             <div class="container" id="page__list" hidden>
                 <header>
@@ -80,7 +99,7 @@
             </div>
             <div class="container" id="page__add">
                 <header>
-                    <h2>Add</h2>
+                    <h2>Add Assignment</h2>
                     <div class="spacer"></div>
                     <button onclick="gotoPage('list')"><i class="material-symbols-rounded">chevron_left</i>Back</button>
                 </header>
@@ -90,9 +109,9 @@
                 &nbsp;&nbsp;&nbsp;Due <input placeholder="MM/DD/YYYY/HHMM"/><br/>
                 &nbsp;&nbsp;&nbsp;Link <input placeholder="..."/><br/>
                 <select>
-                    <option value="0">REGULAR</option>
-                    <option value="1">FORMATIVE</option>
-                    <option value="2">SUMMATIVE</option>
+                    <option value="REGULAR">REGULAR</option>
+                    <option value="FORMATIVE">FORMATIVE</option>
+                    <option value="SUMMATIVE">SUMMATIVE</option>
                 </select>
                 <br/><br/>
                 <button onclick="addToLs()">Submit</button>
@@ -100,10 +119,7 @@
         </div>
        
         <script>
-            var items = [
-                {"name": "5 SUM Research Organizer", "class": "World History", "duedate": "10/7/2025/0830", "link": "google.com", "type": "SUMMATIVE"},
-                {"name": "Promoting Health and Wellness Lesson 4 Criterion D Formative", "class": "Health", "duedate": "9/19/2025/1155", "link": "https://web.toddleapp.com/platform/100349786867123114/todos/classroom-details/285339893620557065/285339893628958366", "type": "FORMATIVE"}
-            ];
+            let items = JSON.parse(localStorage.getItem("list") || "[]");
             const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
        
             document.addEventListener("DOMContentLoaded", () => {
@@ -169,7 +185,7 @@
                 typefilter.value = "ANY";
                 filterItems();
             }
-        
+       
             var l = document.getElementById("list");
             function addItem(name, c, duedate, link, type) {
                 var ne = document.createElement("div");
@@ -212,7 +228,7 @@
                     <div style="width:20%">
                         <span style="display:none;" class="item__type">${type}</span>
                         <button class="item__button-edit"><i class="material-symbols-rounded">edit</i>&nbsp;&nbsp;Edit</button>
-                        <button class="item__button-remove"><i class="material-symbols-rounded">check</i>&nbsp;&nbsp;Remove</button>
+                        <button class="item__button-remove" onclick="removeItem(${name})"><i class="material-symbols-rounded">check</i>&nbsp;&nbsp;Remove</button>
                     </div>
                 `;
                 l.appendChild(ne);
@@ -240,16 +256,47 @@
             function addToLs() {
                 let inputs = document.getElementById("page__add").querySelectorAll("input");
                 inputs.forEach(input => console.log(input.value));
-
-                /*items.push({
-                    name: name,
+                let n = inputs[0].value;
+                let c = inputs[1].value;
+                let d = inputs[2].value.trim();
+                let l = inputs[3].value.trim()==""?false:inputs[3].value;
+                let t = document.getElementById("page__add").querySelector("select").value;
+                items.push({
+                    name: n,
                     class: c,
-                    duedate: duedate,
-                    link: link || "#",
-                    type: type
-                });*/
+                    duedate: d,
+                    link: l?l:"#",
+                    type: t
+                });
+                inputs.forEach(input => input.value = "");
+                document.getElementById("page__add").querySelector("select").value = "REGULAR";
+                localStorage.setItem("list", JSON.stringify(items));
+                console.log(localStorage.getItem("list"));
+                renderList();
+                gotoPage("list");
             }
 
+            function removeItem(n) {
+                var index = items.find(obj => obj.name === n);
+            }
+
+
+
+
+            function doStars() {
+                var star = document.createElement("span");
+                star.classList.add("star");
+                star.innerHTML = "✦";
+                star.style.fontSize = Math.floor(Math.random() * (16 - 2) + 2) + "px";
+                star.style.top = (Math.random()*101)+"%";
+                star.style.left = (Math.random()*101)+"%";
+                document.getElementById("starscontainer").appendChild(star);
+                setTimeout(() => {
+                    star.remove();
+                }, 2000)
+            }
+           
+            setInterval(doStars, 10);
         </script>
     </body>
 </html>
